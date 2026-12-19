@@ -1,0 +1,8 @@
+.godot/
+*.tmp
+*.log
+*.uid
+.DS_Store
+Thumbs.db
+screenshots/
+export_presets.cfg

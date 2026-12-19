@@ -1,0 +1,43 @@
+# <PROJECT_NAME> — Persistent Project Memory
+
+> **Purpose**: Single persistent memory anchor for the Planner / Art Reviewer AI session. Update whenever a decision, visual review result, asset change, or milestone status changes.  
+> **Last Updated**: YYYY-MM-DD
+
+---
+
+## 1. Quick Recovery Prompt (for rotating into a fresh planner session)
+
+```text
+This is a continuation of the <PROJECT_NAME> (Godot 4.x) planning & art review session.
+Read `docs/PROJECT_MEMORY.md` and `AGENTS.md` first to restore current progress, role boundaries, verified technical truths, and decision history.
+Keep updating `docs/PROJECT_MEMORY.md` whenever new decisions or visual audits are completed.
+Summarize the current phase and await my next instruction.
+```
+
+---
+
+## 2. Milestone Status Board
+
+| Phase | Owner | Status | Deliverables & Notes |
+|---|---|---|---|
+| **Phase A**: Blockout & Look-Dev Baseline | Builder Session A | Not started | Deterministic shells, lighting/fog baseline, real F5 screenshots, smoke tests |
+| **Phase B**: Visual Audit & Manual Polish | Planner + Human | Not started | Fix defects, hand-dress interiors in Godot Editor, lock template rules |
+| **Phase C**: Gameplay / AI / Props | Short-Context Sessions B/C/D | Not started | Isolate each system in its own short builder session |
+
+---
+
+## 3. Verified Technical Truths
+
+- **Godot Executable**: `<GODOT_EXECUTABLE>`
+- **Renderer / Filter**: `gl_compatibility`, `default_texture_filter = 0` (Nearest)
+- **Known Missing / Placeholder Assets**: *(list any `Marker3D` placeholders here)*
+- **Protected Hand-Edited Scenes**: *(list `.tscn` files that generators must NOT overwrite)*
+
+---
+
+## 4. Decision Log
+
+- **YYYY-MM-DD — Decision Title**
+  - **Decision**: ...
+  - **Reason / Root Cause**: ...
+  - **Verification**: ...

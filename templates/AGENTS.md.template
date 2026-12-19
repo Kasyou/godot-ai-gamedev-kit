@@ -1,0 +1,18 @@
+# <PROJECT_NAME> — AI Agent Rules Card
+
+> **Godot Executable**: `<GODOT_EXECUTABLE>` (Version: `4.x`)
+
+## Core Redlines
+1. **Headless vs Screenshot Separation**: On Windows Steam Godot (no separate console exe), pass `--headless --path . --log-file logs/<name>.log -- <args>` for import/smoke tests and check both `$LASTEXITCODE` and the log. **Screenshots must run non-headless** (`--resolution 1400x900`) and NEVER mutate lighting/environment/exposure.
+2. **No Concurrent Editor + Headless Runs**: Close the Godot Editor before running `--headless --import` or generators. Keep `.blend` files out of the project asset folders.
+3. **UTF-8 Without BOM**: Write `.tscn`/`.tres`/`.gd` with Python `encoding="utf-8", newline="\n"` (never PowerShell `Set-Content -Encoding utf8`).
+4. **Solid Walls & Real Proportions**: Do not use `0.0m` paper wall panels; use solid thickness (`0.15m`/`0.30m`), facade inner setback (`15-18mm`) + outer seam overlap (`20-25mm`), broken plinths at doors, sloped roofs/parapets, and 3D recessed windows.
+5. **No Blind Coordinates**: Build shells deterministically from JSON floorplans/manifests; seat props using measured `world_aabb()` and verified front-facing axes (`dot > 0.7`), keeping `>= 0.90m` walkways and zero overlap (`>= 0.04m`).
+6. **True Shadows & Anti-Fake-Light**: Set `SHADOW_CASTING_SETTING_DOUBLE_SIDED` on non-glass structural meshes, PSSM 4-split sun (`bias=0.08, normal_bias=1.8`), shadowed flashlights & downward `SpotLight3D` streetlamps; no floating fake ceiling white lights.
+7. **Protect Manual Scene Edits**: Call `set_editable_instance(node, true)` on instanced sub-scenes; only regenerate target scenes (never blind `main()` overwrite). Explicit `git add <files>` only; remove `tests/tmp_*` and `_probe.gd(.uid)` after use.
+8. **GDScript 4 Strict Typing**: Never use `:=` on `Variant` returns (dicts, untyped loops, `get_active_material`). Always write real `BoxShape3D.size` with unscaled `CollisionShape3D`, and set `owner = scene_root` before `PackedScene.pack()`.
+
+## Docs Index
+- Persistent Memory: `docs/PROJECT_MEMORY.md`
+- Master Rules: `docs/EXPERIENCE.md`, `docs/build_rules.md`
+- Pitfall Manuals: `docs/lessons/godot4_pitfalls.md`, `docs/lessons/scene_and_art_pitfalls.md`, `docs/lessons/ai_collab_pitfalls.md`
