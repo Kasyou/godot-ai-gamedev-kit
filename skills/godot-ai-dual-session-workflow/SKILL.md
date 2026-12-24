@@ -15,6 +15,13 @@ A practical, token-efficient collaboration pattern for solo developers building 
 | **Specialist Builder (A/B/C/D)** | Executes one focused stage: **A** scene shell & look-dev, **B** physical interactions, **C** AI / day-night loop, **D** single bespoke 3D prop via Blender pipeline. | **Short-lived** — retire and close once its milestone passes acceptance. |
 | **Human Producer** | Approves gameplay/visuals, hand-dresses small interior clutter & local accents inside Godot Editor, decides when to rotate sessions. | Continuous. |
 
+### Optional Scaling Pattern: Orchestrator × CLI Worker Cluster
+
+When using a stronger multimodal model alongside fast/cheap CLI coding workers (which often have weak vision):
+- **Multimodal Orchestrator**: Runs read-only parallel code audits, generates visual reference images when needed, defines architecture & bounded implementation waves with explicit **"DO NOT touch"** lists (e.g. audio, balance formulas, untouched scenes), performs real screenshot inspection, and handles git commits.
+- **CLI Coding Worker**: Implements one strictly scoped wave per dispatch, runs automated smoke/capture commands, and reports exit codes & log summaries without making unrequested design changes.
+- Commit cleanly after every verified wave so any regression rolls back in one command.
+
 ## 2. Persistent Memory Anchor (`docs/PROJECT_MEMORY.md`)
 
 Keep a single file under `docs/` containing:

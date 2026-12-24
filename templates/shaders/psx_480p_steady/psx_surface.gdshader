@@ -1,6 +1,7 @@
-// PSX 表面着色器：顶点抖动 + 仿射贴图 + 顶点光照 + 世界坐标 UV（灰盒阶段贴图自动平铺）
+// PSX 表面着色器：顶点抖动 + 仿射贴图 + 逐像素光照 + 世界坐标 UV（灰盒阶段贴图自动平铺）
+// 注：不使用 vertex_lighting，避免未细分的大路面/广场/地板平板丢失手电或路灯光池。
 shader_type spatial;
-render_mode vertex_lighting, cull_back, diffuse_lambert, specular_disabled;
+render_mode cull_back, diffuse_lambert, specular_disabled;
 
 uniform sampler2D albedo_tex : source_color, filter_nearest, repeat_enable, hint_default_white;
 uniform vec4 albedo_color : source_color = vec4(1.0);
@@ -21,7 +22,7 @@ uniform vec4 grid_color : source_color = vec4(0.3, 0.3, 0.3, 1.0);
 uniform float grid_width = 0.04;
 uniform float stripe_density = 0.0;    // >0 时绘制竖条纹（如墙纸）
 uniform float stripe_strength = 0.12;
-uniform float diamond_density = 0.0;   // >0 时绘制 Backrooms 墙纸菱形暗纹
+uniform float diamond_density = 0.0;   // >0 时绘制菱形暗纹
 
 uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float emission_energy = 0.0;

@@ -16,54 +16,58 @@
 godot-ai-gamedev-kit/
 ├── README.md
 ├── CHANGELOG.md
-├── skills/                                        # 7 个即插即用的 Agent Skills（可拷入任意项目 .agents/skills/）
-│   ├── godot-ai-dual-session-workflow/            # 策划监修 × 短上下文分职能建造会话协作流
+├── skills/                                        # 8 个即插即用的 Agent Skills（可拷入任意项目 .agents/skills/）
+│   ├── godot-ai-dual-session-workflow/            # 策划监修 × 短上下文施工会话 + 总控×CLI 工人分波流
 │   │   └── SKILL.md
 │   ├── godot-git-worktree-parallel-dev/           # git worktree 多会话并行与独立 .godot/imported 缓存隔离
 │   │   └── SKILL.md
-│   ├── godot-scene-lookdev-and-antifakegreen/     # 真实 F5 截图反假绿、双面阴影、扇形防卡脚与自发光卫生
+│   ├── godot-performance-and-test-architecture/   # <100 行瘦身 main.gd、按需测试套件、RuntimeMode 与热路径缓存
+│   │   └── SKILL.md
+│   ├── godot-scene-lookdev-and-antifakegreen/     # 真实 F5 组合态审图、CanvasLayer 分层、双面阴影与扇形防卡脚
 │   │   └── SKILL.md
 │   ├── godot-3d-scene-and-prop-rules/             # 实体厚墙、防 Z-fighting、11 条标杆摆件与 AABB 门禁
 │   │   └── SKILL.md
 │   ├── godot-psx-asset-pipeline/                  # 跨包去塑料感、脏玻璃、Blender 空心内腔拆件与筛选瘦身流
 │   │   └── SKILL.md
-│   ├── godot-viewmodel-subviewport-and-3d-inventory/ # Viewmodel SubViewport 防穿模、FOV 同步、SAT OBB 3D 背包与原生文字
+│   ├── godot-viewmodel-subviewport-and-3d-inventory/ # Viewmodel SubViewport 分层、FOV 同步、SAT OBB 背包与移速基线
 │   │   └── SKILL.md
-│   └── godot-diegetic-containers-and-doors/       # 三层物理容器、门扇随动门闩、虚影稳放与 lit 持久化
+│   └── godot-diegetic-containers-and-doors/       # 三层物理容器、随动门闩、交互优先精度、虚影稳放与自发光卫生
 │       └── SKILL.md
 ├── knowledge/                                     # 精炼经验总纲与按主题拆分的踩坑手册
 │   ├── EXPERIENCE.md                              # 每次开工必读的最高频总红线
 │   ├── build_rules.md                             # 3D 建筑、室内硬装、碰撞、家具与标杆摆件规则
 │   └── lessons/
-│       ├── godot4_pitfalls.md                     # Godot 4.x / GDScript / Steam GUI 无头 / SubViewport FOV / 序列化
-│       ├── scene_and_art_pitfalls.md              # 实体厚墙、空心内腔、自发光卫生、门闩随动与扇形防卡脚
-│       └── ai_collab_pitfalls.md                  # 反幻觉、反假绿、worktree 白名单、静音调试开关与 Git 纪律
+│       ├── godot4_pitfalls.md                     # Godot 4.x / GDScript / Steam 无头 / vertex_lighting / 缓存与序列化
+│       ├── scene_and_art_pitfalls.md              # 实体厚墙、分层栈、手电汇聚、室内移速与扇形防卡脚
+│       └── ai_collab_pitfalls.md                  # 组合态审图铁律、总控×CLI 工人波次、worktree 白名单与 Git 纪律
 └── templates/                                     # 零耦合开局模板、工具脚本与着色器
     ├── AGENTS.md.template                         # 自动加载项目约束卡模板（≤40行）
     ├── PROJECT_MEMORY.md.template                 # 跨会话持久项目记忆锚点模板
     ├── tools/
     │   └── worktree_helper.ps1                    # 通用 Godot 4 git worktree + 独立缓存克隆脚本
     ├── scripts/
+    │   ├── runtime_mode.gd                        # 统一 CLI / 自动化模式静态判定类
     │   ├── psx_asset_normalizer.gd                # 跨包 @tool 材质规整器（脏玻璃/去塑料高光/双面投影）
-    │   ├── fps_stepup_controller.gd               # 扇形意图探测防卡脚/零暴冲第一人称控制器 + 真阴影手电
+    │   ├── fps_stepup_controller.gd               # 写实移速 + 扇形意图防卡脚第一人称控制器 + 真阴影手电
     │   ├── world_noise_bus.gd                     # 通用带 TTL 衰减的 3D 世界噪音事件总线
     │   └── procedural_sfx.gd                      # 零外部音频依赖的程序化 SFX 合成模板
     └── shaders/
-        ├── psx_480p_steady/                       # 480p 稳态复古套件（affine=0, snap=0, Bayer 抖色）
+        ├── psx_480p_steady/                       # 480p 稳态复古套件（已去 vertex_lighting 保大面光池）
         ├── psp_chunky/                            # Nearest 世界 UV、双面材质与玻璃着色器
         └── diegetic/
-            └── vital_vignette.gdshader            # 去 UI 化生理状态边缘暗角着色器
+            └── vital_vignette.gdshader            # 分通道着色（红=血量 / 冷灰=疲劳与饥饿）边缘暗角
 ```
 
 ---
 
 ## 当前成熟度（WIP 路线图）
 
-- [x] **AI 协作流**：双会话分工（策划监修 + 短上下文施工会话）、`PROJECT_MEMORY.md` 锚点、防覆盖手工 `.tscn`、`git worktree` 并行缓存隔离
-- [x] **3D 场景与光影 Look-Dev**：`3.2m` 人体尺度、防纸片墙与 Z-fighting、双面投影消太阳斜纹、反假绿真实 `F5` 截图、全局自发光卫生、11 条标杆摆件 AABB 门禁
+- [x] **AI 协作流**：双会话分工、`PROJECT_MEMORY.md` 锚点、`git worktree` 并行缓存隔离、总控审图 × CLI 工人分波流、**组合态审图铁律**
+- [x] **测试与性能架构**：`<100` 行瘦身 `main.gd` 动态加载烟测/截图套件、`RuntimeMode` 统一判定、`Mesh` RID 缓存、无损像素贴图门禁
+- [x] **3D 场景与光影 Look-Dev**：`3.2m` 人体尺度、防纸片墙与 Z-fighting、`CanvasLayer` 分层栈、逐像素漫反射（去 `vertex_lighting`）、动态手电汇聚与双面投影、11 条标杆摆件门禁
 - [x] **PSX 资产管线**：跨包去塑料感规整、脏玻璃替换、Blender 批转/拆件/5 面空心内腔、1:1 展厅验收、离线筛选台瘦身
-- [x] **Viewmodel 与物理容器/背包规范**：`SubViewport` 防穿模与 FOV 同步、SAT 15 轴 OBB 背板锚定 3D 背包、原生分辨率文字层、三层容器/门扇随动门闩、虚影稳放与 `lit` 持久化
-- [x] **基础感官反馈模板**：去 UI 化生理暗角着色器、通用世界噪音总线
+- [x] **Viewmodel 与物理容器/背包规范**：`SubViewport` 层序与 FOV 同步、低位边缘持物与 `2.5 m/s` 室内移速、SAT 15 轴 OBB 背板锚定 3D 背包、三层容器/随动门闩/交互优先精度
+- [x] **基础感官反馈模板**：分通道生理暗角着色器、通用世界噪音总线
 - [ ] **正式 NPC / 敌人 AI 动画（Mixamo）与完整感知循环**（待后续打磨成熟后沉淀）
 - [ ] **程序化环境音效与昼夜调度模板**（待后续打磨成熟后沉淀）
 

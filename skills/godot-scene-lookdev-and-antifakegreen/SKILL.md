@@ -15,7 +15,9 @@ Rules to ensure automated screenshots and smoke tests accurately reflect what pl
    & "<GODOT_EXECUTABLE>" --path . --resolution 1400x900 --log-file logs/capture.log -- --capture-screenshots
    ```
    Wait `await get_tree().process_frame` ×2 and `await RenderingServer.frame_post_draw`, then call `get_viewport().get_texture().get_image().save_png(out_path)`.
-3. **Real camera & full coverage**: Use the real gameplay `fov` (e.g. `75°`) and capture every room, stairwell top/bottom, all exterior elevations/alleys, street landmarks, dead-end barricades, and dark-interior flashlight/no-flashlight checks.
+3. **Real camera, full coverage & COMBO-STATE visual review (Iron Law)**:
+   - Use the real gameplay `fov` (e.g. `75°`) and capture every room, stairwell top/bottom, all exterior elevations/alleys, street landmarks, dead-end barricades, and dark-interior flashlight/no-flashlight checks.
+   - **Never approve visual polish from isolated single-item studio shots alone.** Capture suites MUST include **real gameplay dual-wield and full-load inventory combinations** (e.g. left light + right long tool, open organizer with all strap/side-ring tools mounted, quick-stash corner view) — twisted wrists, off-screen flying hands, and tool-to-strap clipping almost always hide inside combinations.
 
 ## 2. Authentic Lighting & Shadow Rules (Neo-PSX / Moody 3D)
 
@@ -24,8 +26,13 @@ Rules to ensure automated screenshots and smoke tests accurately reflect what pl
 3. **Streetlamps must not bleed through walls**: Never use large unshadowed `OmniLight3D` (e.g. `13m`) for streetlamps — light leaks directly into dark indoor rooms. Use downward-pointing `SpotLight3D` (`shadow_enabled = true`, `spot_angle = 58°`, `spot_range = 12.5m`, `shadow_bias = 0.08`) plus a tiny glow omni (`range <= 2.0m`) at the bulb only. Verify with dark-room shots and occlusion probes.
 4. **Kill diagonal sunlight shadow acne on single-sided walls**:
    - External single-plane wall/ceiling/roof meshes fail to block back-facing sun rays. Set `cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED` on all non-glass structural meshes (keep glass at `SHADOW_CASTING_SETTING_OFF`).
-   - Enable **PSSM 4 splits** on `DirectionalLight3D` (`directional_shadow_mode = 2`) with `shadow_bias = 0.08`, `shadow_normal_bias = 1.8`.
-5. **Fog tuning**: For a tight ~80m foggy urban block, `fog_depth_begin = 11.0~14.0` and `fog_depth_end = 44.0~54.0` preserves crisp nearby silhouettes while sealing distant voids (still place a far background block behind dead-end streets).
+   - Enable **PSSM 4 splits** on `DirectionalLight3D` (`directional_shadow_mode = 2`); tune `shadow_bias` / `shadow_normal_bias` tightly (start at `0.08 / 1.8`, tighten toward `0.04 / 0.75` for sun and `0.04 / 0.60` for shadowed flashlights once double-sided shadows are verified acne-free on stairs and halls).
+5. **Ban `vertex_lighting` on large unsubdivided slabs**: Per-vertex lighting makes huge `32m–160m` road/plaza/floor slabs miss flashlight and streetlamp light pools completely. Use per-pixel diffuse shading (`diffuse_lambert`) in `psx_surface.gdshader`.
+6. **Dynamic center-ray flashlight aim + wall retract**: Aim the flashlight spot beam toward the camera center raycast hit point so close targets align with the reticle, and retract the light origin backward slightly when hugging a wall to prevent beams leaking through.
+7. **Strict `CanvasLayer` stack ordering**:
+   - `Viewmodel SubViewport` (`layer = 99`) **below** `480p PostFX` (`layer = 100`) so held arms/tools share the exact retro pixel look.
+   - Diegetic edge vignette (`layer = 101`), native subtitles (`layer = 102`), and interactive 3D bag UI/tooltips (`layer = 105`) **above** `PostFX` so text stays sharp.
+8. **Fog tuning**: For a tight ~80m foggy urban block, `fog_depth_begin = 11.0~14.0` and `fog_depth_end = 44.0~54.0` preserves crisp nearby silhouettes while sealing distant voids (still place a far background block behind dead-end streets).
 
 ## 3. Physics Walk, Step-Up, Emission & Text Verification
 

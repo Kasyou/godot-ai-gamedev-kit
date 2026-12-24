@@ -54,3 +54,6 @@
 20. **Viewmodel `SubViewport` FOV 不同步裁切背包/道具**：切入 `Tab` 整理态（FOV `50°`）时若按旧视角（`75°`）先算距离再切 FOV，会被长焦裁掉上下沿。**正确做法**：抽出 `_sync_vm_fov() -> bool`，在 `_compute_fitted_pose()` 之前调用，并在 `_process()` 帧首监听 FOV 变化即时重算 `_active_pose`。
 21. **低分辨率后处理把字幕/小字糊成马赛克**：小字提示与汉字字幕若经 `480p` 全屏后处理缓冲降采样，阅读感极差。**正确做法**：将字幕、物品提示与 HUD 文本独立放到高序号的原生分辨率 `CanvasLayer` 上。
 22. **`git worktree` 并行禁止共享 `.godot/` 符号链接**：多个 Godot 进程并发读写同一个 `.godot/imported/` 会损坏缓存。须把 worktree 建在仓库同级兄弟目录（防递归扫描），并用 `robocopy /MIR` 单向物理拷贝独立 `.godot/imported/` 副本（执行前确保无 Godot 进程运行）。
+23. **`vertex_lighting` 导致大平板丢失光池**：在 `32m–160m` 未细分路面/广场上开 `vertex_lighting` 会让手电和路灯光池彻底消失。`psx_surface.gdshader` 须改用逐像素 `diffuse_lambert`。
+24. **`main.gd` 巨石膨胀 & 逐帧 `surface_get_arrays()` 卡顿**：数万行烟测与截图代码塞在 `main.gd` 会拖慢每次 `F5`；应拆出独立 `main_smoke_suite.gd` / `main_capture_suite.gd` 仅在 CLI 参数下动态 `load()`（`main.gd < 100` 行）。3D 背包拖拽/悬停时须按 **`Mesh.get_rid()` 缓存**顶点与三角面，禁止逐帧调 `surface_get_arrays()`。
+25. **自定义低清像素贴图误开有损压缩 + `RuntimeMode` 竞态**：检查 `assets/custom/**/*.png.import` 保持 `compress/mode=0` 无损；将 `--smoke-test`/`--capture*`/`headless` 判定收拢进单一 `RuntimeMode` 静态类，防止子系统 `_ready()` 覆盖先前的 `setup()`。

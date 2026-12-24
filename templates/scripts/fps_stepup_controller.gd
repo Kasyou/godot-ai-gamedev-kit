@@ -15,9 +15,9 @@ extends CharacterBody3D
 ##   Head (Node3D) -> Camera3D -> Flashlight (SpotLight3D) -> FlashlightSpill (SpotLight3D)
 ##   BodyShape (CollisionShape3D with CapsuleShape3D)
 
-@export var walk_speed: float = 4.0
-@export var sprint_speed: float = 6.2
-@export var crouch_speed: float = 2.0
+@export var walk_speed: float = 2.5
+@export var sprint_speed: float = 4.6
+@export var crouch_speed: float = 1.35
 @export var ground_accel: float = 22.0
 @export var air_accel: float = 5.0
 @export var gravity: float = 24.0
@@ -108,10 +108,12 @@ func _physics_process(delta: float) -> void:
 		target_speed = crouch_speed
 	elif not _test_mode and Input.is_action_pressed("sprint"):
 		target_speed = sprint_speed
-	var target_h: Vector3 = wish_world * target_speed
+	var target_h := Vector2(wish_world.x * target_speed, wish_world.z * target_speed)
+	var cur_h := Vector2(velocity.x, velocity.z)
 	var accel: float = ground_accel if is_on_floor() else air_accel
-	velocity.x = move_toward(velocity.x, target_h.x, accel * delta)
-	velocity.z = move_toward(velocity.z, target_h.z, accel * delta)
+	var next_h: Vector2 = cur_h.move_toward(target_h, accel * delta)
+	velocity.x = next_h.x
+	velocity.z = next_h.y
 
 	if Vector2(velocity.x, velocity.z).length() > 0.08 and (is_on_floor() or holding_step):
 		_try_step_up(velocity, delta, wish_world)

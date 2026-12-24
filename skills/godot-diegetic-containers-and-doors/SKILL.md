@@ -40,3 +40,8 @@ Before rigging any cabinet, desk, or chest, **inspect the actual vertex geometry
 3. **Global emission hygiene smoke gate**:
    - Some third-party FBX/GLB assets ship with rogue `emission_enabled = true` or `unshaded` materials, causing cardboard boxes or clutter to glow eerily in pitch-black rooms.
    - Scan every `MeshInstance3D` material in `--smoke-test`: zero out unexpected `emission` / `unshaded`, allow only an explicit whitelist (UI highlights, bulb cores/wicks, guide outlines), and assert `violations == 0`.
+4. **Interaction targeting precision & tactile polish**:
+   - Pickups sitting inside open drawers must win raycast priority over the container's back plate.
+   - Inactive barricade colliders should yield to curtains behind them when the player holds no usable plank/hammer.
+   - Add a `1px` dark outer outline around minimal white reticles so they stay legible over bright walls and sunlit windows.
+   - Use cubic ease-out animation on doors, drawers, and curtains (update curtain vertices in place to avoid mesh reallocation spikes), and name placement yaw variables explicitly with `_deg` or `_rad` suffixes to eliminate unit-confusion bugs.
