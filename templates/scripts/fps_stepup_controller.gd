@@ -1,8 +1,10 @@
 class_name FpsStepUpController
 extends CharacterBody3D
 ## Reusable Godot 4 first-person controller with:
-##   - Multi-height forward step-up probes (0.03 / 0.09 / 0.17 / 0.25 m) so curbs,
-##     thresholds, and stairs all step smoothly without snagging.
+##   - Diagonal fan intent step-up probes (0 / +-20 / +-40 deg around movement intent,
+##     multi-height 0.03 / 0.09 / 0.17 / 0.25 m, inward normal dot >= 0.20,
+##     hit_from_inside down-probes) so diagonal approaches climb curbs/steps smoothly
+##     without brushing up parallel walls.
 ##   - Short step-hold timer after lift (never stacks an extra horizontal move_and_collide,
 ##     eliminating step-up speed bursts).
 ##   - Camera vertical smoothing at 2.5 m/s.
@@ -112,7 +114,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = move_toward(velocity.z, target_h.z, accel * delta)
 
 	if Vector2(velocity.x, velocity.z).length() > 0.08 and (is_on_floor() or holding_step):
-		_try_step_up(velocity, delta)
+		_try_step_up(velocity, delta, wish_world)
 
 	move_and_slide()
 
@@ -157,66 +159,90 @@ func _apply_capsule(crouched: bool) -> void:
 	body_shape_node.position.y = h * 0.5
 
 
-func _try_step_up(horiz_vel: Vector3, delta: float) -> bool:
+func _try_step_up(horiz_vel: Vector3, delta: float, intent_dir: Vector3 = Vector3.ZERO) -> bool:
 	var horiz: Vector3 = Vector3(horiz_vel.x, 0.0, horiz_vel.z)
 	var speed: float = horiz.length()
-	if speed < 0.08:
+	var intent: Vector3 = Vector3(intent_dir.x, 0.0, intent_dir.z)
+	if intent.length_squared() > 0.0001:
+		intent = intent.normalized()
+	elif speed >= 0.08:
+		intent = horiz / speed
+	else:
 		return false
-	var dir: Vector3 = horiz / speed
-	var motion_len: float = speed * delta
+	if speed < 0.08 and intent_dir.length_squared() < 0.0001:
+		return false
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	if space == null:
 		return false
 
-	# Multi-height forward probes cover low door thresholds (5cm), curbs (16cm), and stair risers.
+	# Fan probes around movement INTENT (0 / +-20 / +-40 deg) plus post-slide velocity if deflected.
+	var probe_dirs: Array[Vector3] = []
+	for ang_deg: float in [0.0, 20.0, -20.0, 40.0, -40.0]:
+		probe_dirs.append(intent.rotated(Vector3.UP, deg_to_rad(ang_deg)))
+	if speed >= 0.08:
+		var vel_dir: Vector3 = horiz / speed
+		if vel_dir.dot(intent) < 0.985:
+			probe_dirs.append(vel_dir)
+
 	var probe_heights: Array[float] = [0.03, 0.09, 0.17, 0.25]
-	var reach: float = capsule_radius + maxf(motion_len, 0.12) + 0.06
-	var blocker_dist: float = -1.0
-	for h: float in probe_heights:
-		var from: Vector3 = global_position + Vector3.UP * h + dir * 0.02
-		var to: Vector3 = global_position + Vector3.UP * h + dir * reach
-		var q1 := PhysicsRayQueryParameters3D.create(from, to, 1, [get_rid()])
-		q1.collide_with_areas = false
-		q1.collide_with_bodies = true
-		var hit1: Dictionary = space.intersect_ray(q1)
-		if hit1.is_empty():
+	var reach: float = capsule_radius + maxf(speed * delta, 0.12) + 0.06
+	for d: Vector3 in probe_dirs:
+		var blocker_dist: float = -1.0
+		var hit_normal_h: Vector3 = Vector3.ZERO
+		for h: float in probe_heights:
+			var from: Vector3 = global_position + Vector3.UP * h + d * 0.02
+			var to: Vector3 = global_position + Vector3.UP * h + d * reach
+			var q1 := PhysicsRayQueryParameters3D.create(from, to, 1, [get_rid()])
+			q1.collide_with_areas = false
+			q1.collide_with_bodies = true
+			var hit1: Dictionary = space.intersect_ray(q1)
+			if hit1.is_empty():
+				continue
+			var hit1_normal: Vector3 = hit1["normal"] as Vector3
+			if hit1_normal.y > 0.45:
+				continue
+			var hit1_pos: Vector3 = hit1["position"] as Vector3
+			var planar: float = Vector3(hit1_pos.x - global_position.x, 0.0, hit1_pos.z - global_position.z).dot(d)
+			if planar < 0.0:
+				continue
+			if blocker_dist < 0.0 or planar < blocker_dist:
+				blocker_dist = planar
+				hit_normal_h = Vector3(hit1_normal.x, 0.0, hit1_normal.z)
+		if blocker_dist < 0.0 or hit_normal_h.length_squared() < 0.04:
 			continue
-		var hit1_normal: Vector3 = hit1["normal"]
-		if hit1_normal.y > 0.45:
+		var inward: Vector3 = -hit_normal_h.normalized()
+		# Ignore parallel walls merely brushed while walking past.
+		if inward.dot(intent) < 0.20:
 			continue
-		var hit1_pos: Vector3 = hit1["position"]
-		var planar: float = Vector3(hit1_pos.x - global_position.x, 0.0, hit1_pos.z - global_position.z).dot(dir)
-		if blocker_dist < 0.0 or planar < blocker_dist:
-			blocker_dist = planar
-	if blocker_dist < 0.0:
-		return false
-
-	var probe_planar: Vector3 = global_position + dir * (blocker_dist + 0.06)
-	var down_from: Vector3 = Vector3(probe_planar.x, global_position.y + step_height_m + 0.06, probe_planar.z)
-	var down_to: Vector3 = Vector3(probe_planar.x, global_position.y - 0.12, probe_planar.z)
-	var q2 := PhysicsRayQueryParameters3D.create(down_from, down_to, 1, [get_rid()])
-	q2.collide_with_areas = false
-	q2.collide_with_bodies = true
-	var hit2: Dictionary = space.intersect_ray(q2)
-	if hit2.is_empty():
-		return false
-	var hit2_normal: Vector3 = hit2["normal"]
-	if hit2_normal.y < 0.7:
-		return false
-	var hit2_pos: Vector3 = hit2["position"]
-	var step_h: float = hit2_pos.y - global_position.y
-	if step_h <= 0.012 or step_h > step_height_m + 0.004:
-		return false
-
-	var lift: float = step_h + 0.005
-	if test_move(global_transform, Vector3.UP * lift):
-		return false
-	global_position.y += lift
-	_step_visual_offset = maxf(_step_visual_offset - lift, -0.60)
-	velocity.y = 0.0
-	_step_hold_y = global_position.y
-	_step_hold_timer = maxf(_step_hold_timer, 0.22)
-	return true
+		var face_xz: Vector3 = Vector3(global_position.x, 0.0, global_position.z) + d * blocker_dist
+		for inward_off: float in [0.045, 0.09, 0.14]:
+			var probe_xz: Vector3 = face_xz + inward * inward_off
+			var down_from: Vector3 = Vector3(probe_xz.x, global_position.y + step_height_m + 0.06, probe_xz.z)
+			var down_to: Vector3 = Vector3(probe_xz.x, global_position.y - 0.12, probe_xz.z)
+			var q2 := PhysicsRayQueryParameters3D.create(down_from, down_to, 1, [get_rid()])
+			q2.collide_with_areas = false
+			q2.collide_with_bodies = true
+			q2.hit_from_inside = true
+			var hit2: Dictionary = space.intersect_ray(q2)
+			if hit2.is_empty():
+				continue
+			var hit2_normal: Vector3 = hit2["normal"] as Vector3
+			if hit2_normal.y < 0.7:
+				continue
+			var hit2_pos: Vector3 = hit2["position"] as Vector3
+			var step_h: float = hit2_pos.y - global_position.y
+			if step_h <= 0.012 or step_h > step_height_m + 0.004:
+				continue
+			var lift: float = step_h + 0.005
+			if test_move(global_transform, Vector3.UP * lift):
+				continue
+			global_position.y += lift
+			_step_visual_offset = maxf(_step_visual_offset - lift, -0.60)
+			velocity.y = 0.0
+			_step_hold_y = global_position.y
+			_step_hold_timer = maxf(_step_hold_timer, 0.22)
+			return true
+	return false
 
 
 func set_flashlight(on: bool) -> void:

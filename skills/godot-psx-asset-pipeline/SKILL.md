@@ -37,3 +37,11 @@ When third-party packs grow to 1,000+ models:
 2. Render clean 3/4 thumbnails (e.g. via Blender batch script) into an **offline HTML review catalog** with keep / star / drop buttons and JSON export.
 3. Optionally build a **1:1 Godot `F6` walkthrough showroom gallery** (`1` representative per category) to judge real scale and shader look in-engine.
 4. Before deleting any `drop` file, cross-reference **all active `.tscn` and `.json` manifests** — protect referenced items in a report list and only remove unreferenced files + their `.import`/`.mtl` sidecars (keep originals backed up in an external archive).
+
+## 4. Blender Hollow Cavities & Hero Prop Showroom Audits
+
+1. **Hollow drawer cavities & split fronts**: For welded cabinets/dressers, split moving doors/drawers in Blender, build sealed **5-face hollow interior trays**, and assign matched-temperature `48×48` PSX grain textures (wood/aged steel) so interiors read cleanly under flashlight beams without bottom leak-through or handle ghosting.
+2. **Programmatic Hero Prop Pipeline + 1:1 Showroom Gate**:
+   - Generate hero props via scripted Blender builds into an isolated `assets/custom/<pack>/` directory (zero `.blend` left in Godot `assets/`).
+   - Mount them in a dedicated 1:1 showroom scene with an automated smoke audit asserting: matte roughness `>= 0.86`, `metallic == 0.0` (non-metals), canonical **`-Z` forward axis**, target triangle budget, and practical world clearance (e.g. rainwater barrel spigots elevated on a plinth/block so buckets fit underneath).
+   - Ensure emissive bulb/flame cores sit accurately inside glass housings (never floating near the base).

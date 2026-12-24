@@ -51,3 +51,6 @@
     * `SphereMesh.new()` 只改 `radius` 不改 `height = 2 * radius` 会拉成 1m 细针。
     * `CPUParticles3D` 须用 `QuadMesh` + `TRANSPARENCY_ALPHA` + `BILLBOARD_PARTICLES` + `UNSHADED`。
     * 地板平面须高出地面 `Ground` 至少 `0.02m`；算自动相机包围盒时跳过 `Ground` 和 `Label3D`。
+20. **Viewmodel `SubViewport` FOV 不同步裁切背包/道具**：切入 `Tab` 整理态（FOV `50°`）时若按旧视角（`75°`）先算距离再切 FOV，会被长焦裁掉上下沿。**正确做法**：抽出 `_sync_vm_fov() -> bool`，在 `_compute_fitted_pose()` 之前调用，并在 `_process()` 帧首监听 FOV 变化即时重算 `_active_pose`。
+21. **低分辨率后处理把字幕/小字糊成马赛克**：小字提示与汉字字幕若经 `480p` 全屏后处理缓冲降采样，阅读感极差。**正确做法**：将字幕、物品提示与 HUD 文本独立放到高序号的原生分辨率 `CanvasLayer` 上。
+22. **`git worktree` 并行禁止共享 `.godot/` 符号链接**：多个 Godot 进程并发读写同一个 `.godot/imported/` 会损坏缓存。须把 worktree 建在仓库同级兄弟目录（防递归扫描），并用 `robocopy /MIR` 单向物理拷贝独立 `.godot/imported/` 副本（执行前确保无 Godot 进程运行）。

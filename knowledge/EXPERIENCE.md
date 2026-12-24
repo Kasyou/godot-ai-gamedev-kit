@@ -11,7 +11,7 @@
 
 1. **Windows Steam 版 Godot 4.8 无头日志**：
    * Steam 版无独立 `*_console.exe`，运行 `--headless --import` 或 `--smoke-test` 时**必须附带 `--log-file <路径>`**，并同时检查 `$LASTEXITCODE` 与日志文件。
-   * **禁止并发**：打开 Godot 编辑器时严禁跑 `--headless --import` 或场景生成器；导入前必须清掉项目目录内残留的 `.blend`。
+   * **禁止并发**：打开 Godot 编辑器时严禁跑 `--headless --import` 或场景生成器；导入前必须清掉项目目录内残留的 `.blend`。多会话并行须用兄弟目录 `git worktree` + 独立物理拷贝 `.godot/imported/`。
 2. **截图验收必须非 headless（反假绿）**：
    * `--headless` 视口输出为空，截图验收必须正常窗口启动（`--resolution 1400x900`），等待两帧 `process_frame` + `RenderingServer.frame_post_draw` 后保存 PNG 并亲眼审查。
    * 截图模式严禁修改 `WorldEnvironment`、`Sun`、`exposure`、雾距或任何灯光能量（用 `_env_snapshot()` 断言未篡改）。
@@ -36,7 +36,9 @@
 2. **防 Z-fighting & 碰撞规范**：
    * 室内地板须比地面 `Ground` 抬高至少 `0.02m`；同一可见面只由一块几何提供。
    * `BoxShape3D.size` 写实际尺寸，`CollisionShape3D` **禁止二次 `scale`**；运行时生成并要 `PackedScene.pack()` 保存的节点**必须设 `node.owner = scene_root`**。
-   * 低台阶不卡脚：`_try_step_up()` 用多高度前探（`0.03/0.09/0.17/0.25m`），抬升后用短计时器保持高度，**禁止叠加额外水平 `move_and_collide()` 造成暴冲**。
+   * 低台阶不卡脚：`_try_step_up()` 沿移动意图做**扇形多方向探测（`0/±20/±40°`）** + 多高度前探（`0.03/0.09/0.17/0.25m`）+ 法线朝内滤波（`dot >= 0.20`），抬升后用短计时器保持高度，**禁止叠加额外水平 `move_and_collide()` 造成暴冲**。
+   * **Viewmodel `SubViewport` 与 FOV 同步**：第一人称手臂/手持工具/3D 背包放独立透明 `SubViewport` 防贴墙穿模（主世界手持灯光仍跟随手骨世界坐标）；计算 `Tab`/`Q` 背包取景前**必须先同步相机 FOV**，避免 `75°→50°` 裁切背包。
+   * **全局自发光卫生 & 原生分辨率文字**：`--smoke-test` 扫描全场景清零非白名单 `emission/unshaded`（防纸箱暗房发光）；字幕/悬浮提示移至原生分辨率高 `CanvasLayer`，避免被 `480p` 后处理糊字。
 3. **几何约束优先于手写坐标**：
    * 摆家具前先量真实世界 `AABB` 与实测正面轴（禁假定全为 `+Z`），按**接触面 → 功能组 → 禁区（窗洞/窗帘/暖气/门扇/`0.9m` 通道/柜门抽屉扫掠）**落位，并遵守 `build_rules.md` 11 条永久摆件校准规则。
 

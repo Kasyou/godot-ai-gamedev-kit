@@ -6,7 +6,7 @@
 
 一份持续演进的个人工程笔记与可复用 Agent Skills 库，专门沉淀 **AI 辅助开发 Godot 4（Neo-PSX / 复古 3D）游戏** 过程中踩过的实坑、硬规范与参考代码。
 
-> **定位说明**：这是一个 **持续完善中的个人笔记（WIP）**，不包含任何具体游戏项目剧情、关卡名称或第三方模型/贴图资产。目前重点覆盖 **3D 场景搭建、光影 Look-Dev、跨包资产规整与多会话 AI 协作流**；后续随着玩法、交互与 AI 系统打磨成熟，再按模块增量补充。
+> **定位说明**：这是一个 **持续完善中的个人笔记（WIP）**，不包含任何具体游戏项目剧情、关卡名称或第三方模型/贴图资产。目前覆盖 **3D 场景搭建与光影 Look-Dev、跨包资产规整、多会话 `git worktree` 并行协作、Viewmodel 防穿模与 3D 物理容器/背包规范**；后续随着敌人 AI 与完整生存玩法继续打磨成熟，再按模块增量补充。
 
 ---
 
@@ -16,44 +16,56 @@
 godot-ai-gamedev-kit/
 ├── README.md
 ├── CHANGELOG.md
-├── skills/                                   # 即插即用的 Agent Skills（可拷入任意项目 .agents/skills/）
-│   ├── godot-ai-dual-session-workflow/       # 策划监修 × 短上下文分职能建造会话协作流
+├── skills/                                        # 7 个即插即用的 Agent Skills（可拷入任意项目 .agents/skills/）
+│   ├── godot-ai-dual-session-workflow/            # 策划监修 × 短上下文分职能建造会话协作流
 │   │   └── SKILL.md
-│   ├── godot-scene-lookdev-and-antifakegreen/# 真实 F5 截图反假绿、双面阴影与物理防卡脚审计
+│   ├── godot-git-worktree-parallel-dev/           # git worktree 多会话并行与独立 .godot/imported 缓存隔离
 │   │   └── SKILL.md
-│   ├── godot-3d-scene-and-prop-rules/        # 实体厚墙、防 Z-fighting、11 条标杆摆件与 AABB 门禁
+│   ├── godot-scene-lookdev-and-antifakegreen/     # 真实 F5 截图反假绿、双面阴影、扇形防卡脚与自发光卫生
 │   │   └── SKILL.md
-│   └── godot-psx-asset-pipeline/             # 跨包材质去塑料感、脏玻璃、Blender 拆件与筛选瘦身流
+│   ├── godot-3d-scene-and-prop-rules/             # 实体厚墙、防 Z-fighting、11 条标杆摆件与 AABB 门禁
+│   │   └── SKILL.md
+│   ├── godot-psx-asset-pipeline/                  # 跨包去塑料感、脏玻璃、Blender 空心内腔拆件与筛选瘦身流
+│   │   └── SKILL.md
+│   ├── godot-viewmodel-subviewport-and-3d-inventory/ # Viewmodel SubViewport 防穿模、FOV 同步、SAT OBB 3D 背包与原生文字
+│   │   └── SKILL.md
+│   └── godot-diegetic-containers-and-doors/       # 三层物理容器、门扇随动门闩、虚影稳放与 lit 持久化
 │       └── SKILL.md
-├── knowledge/                                # 精炼经验总纲与按主题拆分的踩坑手册
-│   ├── EXPERIENCE.md                         # 每次开工必读的最高频总红线
-│   ├── build_rules.md                        # 3D 建筑、室内硬装、碰撞、家具与标杆摆件规则
+├── knowledge/                                     # 精炼经验总纲与按主题拆分的踩坑手册
+│   ├── EXPERIENCE.md                              # 每次开工必读的最高频总红线
+│   ├── build_rules.md                             # 3D 建筑、室内硬装、碰撞、家具与标杆摆件规则
 │   └── lessons/
-│       ├── godot4_pitfalls.md                # Godot 4.x / GDScript / Steam GUI 无头 / 序列化实坑
-│       ├── scene_and_art_pitfalls.md         # 实体厚墙、外墙退距、AABB 约束、第一/三人称手部规范
-│       └── ai_collab_pitfalls.md             # 反幻觉、反假绿、保护手工场景与 Git 纪律
-└── templates/                                # 零耦合开局模板、参考脚本与着色器
-    ├── AGENTS.md.template                    # 自动加载项目约束卡模板（≤40行）
-    ├── PROJECT_MEMORY.md.template            # 跨会话持久项目记忆锚点模板
+│       ├── godot4_pitfalls.md                     # Godot 4.x / GDScript / Steam GUI 无头 / SubViewport FOV / 序列化
+│       ├── scene_and_art_pitfalls.md              # 实体厚墙、空心内腔、自发光卫生、门闩随动与扇形防卡脚
+│       └── ai_collab_pitfalls.md                  # 反幻觉、反假绿、worktree 白名单、静音调试开关与 Git 纪律
+└── templates/                                     # 零耦合开局模板、工具脚本与着色器
+    ├── AGENTS.md.template                         # 自动加载项目约束卡模板（≤40行）
+    ├── PROJECT_MEMORY.md.template                 # 跨会话持久项目记忆锚点模板
+    ├── tools/
+    │   └── worktree_helper.ps1                    # 通用 Godot 4 git worktree + 独立缓存克隆脚本
     ├── scripts/
-    │   ├── psx_asset_normalizer.gd           # 跨包 @tool 材质规整器（脏玻璃/去塑料高光/双面投影）
-    │   ├── fps_stepup_controller.gd          # 四高度射线防卡脚/零暴冲第一人称控制器 + 真阴影手电
-    │   └── procedural_sfx.gd                 # 零外部音频依赖的程序化 SFX 合成模板
+    │   ├── psx_asset_normalizer.gd                # 跨包 @tool 材质规整器（脏玻璃/去塑料高光/双面投影）
+    │   ├── fps_stepup_controller.gd               # 扇形意图探测防卡脚/零暴冲第一人称控制器 + 真阴影手电
+    │   ├── world_noise_bus.gd                     # 通用带 TTL 衰减的 3D 世界噪音事件总线
+    │   └── procedural_sfx.gd                      # 零外部音频依赖的程序化 SFX 合成模板
     └── shaders/
-        ├── psx_480p_steady/                  # 480p 稳态复古套件（affine=0, snap=0, Bayer 抖色）
-        └── psp_chunky/                       # Nearest 世界 UV、双面材质与玻璃着色器
+        ├── psx_480p_steady/                       # 480p 稳态复古套件（affine=0, snap=0, Bayer 抖色）
+        ├── psp_chunky/                            # Nearest 世界 UV、双面材质与玻璃着色器
+        └── diegetic/
+            └── vital_vignette.gdshader            # 去 UI 化生理状态边缘暗角着色器
 ```
 
 ---
 
 ## 当前成熟度（WIP 路线图）
 
-- [x] **AI 协作流**：双会话分工（策划监修 + 短上下文施工会话）、`PROJECT_MEMORY.md` 锚点、防覆盖手工 `.tscn`
-- [x] **3D 场景与光影 Look-Dev**：`3.2m` 人体尺度、防纸片墙与 Z-fighting、双面投影消太阳斜纹、反假绿真实 `F5` 截图、11 条标杆摆件 AABB 门禁
-- [x] **PSX 资产管线**：跨包去塑料感规整、脏玻璃替换、Blender 批量转 `.glb` 与多件 FBX 拆件、离线筛选台瘦身
-- [ ] **物理实体交互系统**（待后续项目打磨成熟后沉淀）
-- [ ] **NPC / 敌人 AI 与感知循环**（待后续项目打磨成熟后沉淀）
-- [ ] **程序化环境音效与昼夜系统**（待后续项目打磨成熟后沉淀）
+- [x] **AI 协作流**：双会话分工（策划监修 + 短上下文施工会话）、`PROJECT_MEMORY.md` 锚点、防覆盖手工 `.tscn`、`git worktree` 并行缓存隔离
+- [x] **3D 场景与光影 Look-Dev**：`3.2m` 人体尺度、防纸片墙与 Z-fighting、双面投影消太阳斜纹、反假绿真实 `F5` 截图、全局自发光卫生、11 条标杆摆件 AABB 门禁
+- [x] **PSX 资产管线**：跨包去塑料感规整、脏玻璃替换、Blender 批转/拆件/5 面空心内腔、1:1 展厅验收、离线筛选台瘦身
+- [x] **Viewmodel 与物理容器/背包规范**：`SubViewport` 防穿模与 FOV 同步、SAT 15 轴 OBB 背板锚定 3D 背包、原生分辨率文字层、三层容器/门扇随动门闩、虚影稳放与 `lit` 持久化
+- [x] **基础感官反馈模板**：去 UI 化生理暗角着色器、通用世界噪音总线
+- [ ] **正式 NPC / 敌人 AI 动画（Mixamo）与完整感知循环**（待后续打磨成熟后沉淀）
+- [ ] **程序化环境音效与昼夜调度模板**（待后续打磨成熟后沉淀）
 
 ---
 
